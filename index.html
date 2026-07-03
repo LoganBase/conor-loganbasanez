@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conor's Retro Synth Arcade</title>
+    <meta name="description" content="Enter Conor's neon-lit retro cabinet. Paint pixel art, play retro 8-bit sounds, and travel back to the 1980s.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0214;
+            --arcade-pink: #ff007f;
+            --arcade-cyan: #00f0ff;
+            --arcade-yellow: #fffb00;
+            --arcade-orange: #ff5f00;
+            --panel-bg: rgba(26, 9, 44, 0.7);
+            --border-glow: 0 0 15px var(--arcade-pink);
+            --text-main: #f3e8ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05)),
+                radial-gradient(ellipse at bottom, #2b0b4d 0%, #0b0214 70%);
+            background-size: 100% 4px, 6px 100%, 100% 100%;
+            color: var(--text-main);
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: #020005;
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--arcade-pink);
+            box-shadow: 0 5px 20px rgba(255, 0, 127, 0.3);
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.6rem;
+            color: var(--arcade-yellow);
+            text-shadow: 3px 3px 0px var(--arcade-pink), -2px -2px 0px var(--arcade-cyan);
+            animation: flicker 2s infinite alternate;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        @keyframes flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% {
+                text-shadow: 3px 3px 0px var(--arcade-pink), -2px -2px 0px var(--arcade-cyan);
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+            }
+        }
+
+        .marquee-sub {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.65rem;
+            color: var(--arcade-cyan);
+            letter-spacing: 2px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            flex-grow: 1;
+            padding: 25px;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        @media (max-width: 900px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Retro Arcade Cabin Panels */
+        .arcade-card {
+            background: var(--panel-bg);
+            border: 3px solid var(--arcade-cyan);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.15), inset 0 0 15px rgba(0, 240, 255, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+
+        .arcade-card::before {
+            content: "";
+            position: absolute;
+            top: 5px; left: 5px; right: 5px; bottom: 5px;
+            border: 1px solid rgba(0, 240, 255, 0.08);
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .card-header {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+            color: var(--arcade-pink);
+            border-bottom: 2px dashed rgba(255, 0, 127, 0.3);
+            padding-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Soundboard styling */
+        .soundboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .arcade-btn {
+            background: linear-gradient(135deg, #1b0a2d, #0b0214);
+            border: 3px solid var(--arcade-pink);
+            border-radius: 8px;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.65rem;
+            padding: 20px 10px;
+            cursor: pointer;
+            text-shadow: 1px 1px 0px #000;
+            box-shadow: 0 6px 0 var(--arcade-pink), 0 8px 15px rgba(0,0,0,0.4);
+            transition: all 0.1s ease;
+            position: relative;
+            outline: none;
+        }
+
+        .arcade-btn:active {
+            transform: translateY(6px);
+            box-shadow: none;
+        }
+
+        .arcade-btn.btn-cyan {
+            border-color: var(--arcade-cyan);
+            box-shadow: 0 6px 0 var(--arcade-cyan), 0 8px 15px rgba(0,0,0,0.4);
+        }
+        .arcade-btn.btn-cyan:active {
+            box-shadow: none;
+        }
+
+        .arcade-btn.btn-yellow {
+            border-color: var(--arcade-yellow);
+            box-shadow: 0 6px 0 var(--arcade-yellow), 0 8px 15px rgba(0,0,0,0.4);
+        }
+        .arcade-btn.btn-yellow:active {
+            box-shadow: none;
+        }
+
+        .arcade-btn.btn-orange {
+            border-color: var(--arcade-orange);
+            box-shadow: 0 6px 0 var(--arcade-orange), 0 8px 15px rgba(0,0,0,0.4);
+        }
+        .arcade-btn.btn-orange:active {
+            box-shadow: none;
+        }
+
+        /* Draw Grid Canvas/Grid */
+        .pixel-board-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .color-swatch {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid white;
+            transition: transform 0.15s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.15);
+        }
+
+        .color-swatch.active {
+            border-color: #ffffff;
+            box-shadow: 0 0 10px white;
+            transform: scale(1.2);
+        }
+
+        .pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 28px);
+            grid-template-rows: repeat(10, 28px);
+            gap: 2px;
+            background: #000;
+            padding: 5px;
+            border: 3px solid var(--arcade-yellow);
+            box-shadow: 0 0 15px rgba(255, 251, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 400px) {
+            .pixel-grid {
+                grid-template-columns: repeat(10, 22px);
+                grid-template-rows: repeat(10, 22px);
+            }
+        }
+
+        .pixel-cell {
+            background-color: #11091a;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .pixel-cell:hover {
+            opacity: 0.8;
+            box-shadow: inset 0 0 5px white;
+        }
+
+        .pixel-controls {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        /* Marquee stats */
+        .status-feed {
+            background: #020005;
+            border: 2px solid var(--arcade-pink);
+            font-size: 0.85rem;
+            padding: 12px;
+            height: 80px;
+            overflow-y: auto;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            color: #cc99ff;
+        }
+
+        .glow-cyan {
+            color: var(--arcade-cyan);
+            text-shadow: 0 0 5px var(--arcade-cyan);
+        }
+
+        .glow-pink {
+            color: var(--arcade-pink);
+            text-shadow: 0 0 5px var(--arcade-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CONOR'S SYNTH RETRO</h1>
+        <div class="marquee-sub">HIGH SCORE: 999,990 // COIN SELECT: FREEPLAY</div>
+    </header>
+
+    <div class="grid-container">
+        
+        <!-- Left Column: Retro Synth Soundboard -->
+        <div class="arcade-card">
+            <div class="card-header">
+                <span>SOUNDBOARD</span>
+                <span class="glow-pink">SYNTH V1.0</span>
+            </div>
+            
+            <p style="font-size: 0.9rem; color: #a894c0; line-height: 1.4;">
+                Press the buttons below to generate custom 8-bit sound waves inside your browser using the HTML5 Web Audio Synthesizer! No static MP3 assets are used.
+            </p>
+
+            <div class="soundboard-grid">
+                <button class="arcade-btn" onclick="synthesize('laser')">LASER SHOOT</button>
+                <button class="arcade-btn btn-cyan" onclick="synthesize('coin')">COIN IN</button>
+                <button class="arcade-btn btn-yellow" onclick="synthesize('jump')">JUMP UP</button>
+                <button class="arcade-btn btn-orange" onclick="synthesize('powerup')">POWER UP</button>
+                <button class="arcade-btn" style="grid-column: span 2; border-color: #ff0000; box-shadow: 0 6px 0 #cc0000;" onclick="synthesize('explosion')">BIG EXPLOSION</button>
+            </div>
+
+            <div class="card-header" style="margin-top: 10px;">
+                <span>ARCADE FEED</span>
+            </div>
+            <div class="status-feed" id="status-feed">
+                <div>[SYSTEM] Conor's cabinet initialized.</div>
+                <div>[SYSTEM] Audio nodes mapped and ready.</div>
+            </div>
+        </div>
+
+        <!-- Right Column: Interactive Pixel Canvas -->
+        <div class="arcade-card">
+            <div class="card-header">
+                <span>PIXEL DESIGNER</span>
+                <span class="glow-cyan">10x10 MATRIX</span>
+            </div>
+            
+            <p style="font-size: 0.9rem; color: #a894c0; line-height: 1.4; text-align: center;">
+                Click colors below, then paint on the canvas. Design your pixel art!
+            </p>
+
+            <div class="pixel-board-container">
+                <div class="color-palette">
+                    <div class="color-swatch active" style="background-color: var(--arcade-pink);" onclick="selectColor(this, '#ff007f')"></div>
+                    <div class="color-swatch" style="background-color: var(--arcade-cyan);" onclick="selectColor(this, '#00f0ff')"></div>
+                    <div class="color-swatch" style="background-color: var(--arcade-yellow);" onclick="selectColor(this, '#fffb00')"></div>
+                    <div class="color-swatch" style="background-color: var(--arcade-orange);" onclick="selectColor(this, '#ff5f00')"></div>
+                    <div class="color-swatch" style="background-color: #39ff14;" onclick="selectColor(this, '#39ff14')"></div>
+                    <div class="color-swatch" style="background-color: #11091a; border: 1.5px dashed #ff007f;" onclick="selectColor(this, '#11091a')"></div>
+                </div>
+
+                <div class="pixel-grid" id="pixel-grid">
+                    <!-- Javascript will generate 100 cells -->
+                </div>
+
+                <div class="pixel-controls">
+                    <button class="arcade-btn btn-cyan" style="padding: 10px; font-size: 0.55rem; width: 48%; box-shadow: 0 3px 0 var(--arcade-cyan);" onclick="clearGrid()">CLEAR CANVAS</button>
+                    <button class="arcade-btn btn-yellow" style="padding: 10px; font-size: 0.55rem; width: 48%; box-shadow: 0 3px 0 var(--arcade-yellow);" onclick="saveArt()">SAVE GRID</button>
+                </div>
+            </div>
+            
+            <div style="font-size: 0.8rem; color: #9a88ad; text-align: center;">
+                Hosted on Cloudflare Pages. Built by Conor.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Retro Synthesizer & Drawing logic -->
+    <script>
+        // --- WEB AUDIO SYNTHESIZER ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const feed = document.getElementById('status-feed');
+
+        function addFeedMsg(msg) {
+            const div = document.createElement('div');
+            div.textContent = msg;
+            feed.appendChild(div);
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        function synthesize(effect) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (effect === 'laser') {
+                addFeedMsg("> Play Sound: LASER SHOOT");
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } 
+            else if (effect === 'coin') {
+                addFeedMsg("> Play Sound: COIN GET!");
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, now); // B5
+                osc.frequency.setValueAtTime(1318.51, now + 0.08); // E6
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } 
+            else if (effect === 'jump') {
+                addFeedMsg("> Play Sound: JUMP");
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.18);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            } 
+            else if (effect === 'powerup') {
+                addFeedMsg("> Play Sound: POWER UP!");
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(330, now); // E4
+                osc.frequency.setValueAtTime(392, now + 0.1); // G4
+                osc.frequency.setValueAtTime(660, now + 0.2); // E5
+                osc.frequency.setValueAtTime(784, now + 0.3); // G5
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                osc.start(now);
+                osc.stop(now + 0.45);
+            } 
+            else if (effect === 'explosion') {
+                addFeedMsg("> Play Sound: EXPLOSION!");
+                // Make a white-noise-like boom
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(120, now);
+                osc.frequency.linearRampToValueAtTime(20, now + 0.5);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            }
+        }
+
+        // --- GRID CANVAS DRAWING ENGINE ---
+        const gridContainer = document.getElementById('pixel-grid');
+        let selectedColor = '#ff007f';
+
+        function selectColor(swatchElement, color) {
+            synthesize('coin');
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            swatchElement.classList.add('active');
+            selectedColor = color;
+        }
+
+        function buildGrid() {
+            // Check for saved pixel art
+            let savedArt = JSON.parse(localStorage.getItem('conor_pixel_art') || '[]');
+            
+            for (let i = 0; i < 100; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'pixel-cell';
+                cell.dataset.index = i;
+                
+                if (savedArt[i]) {
+                    cell.style.backgroundColor = savedArt[i];
+                }
+                
+                cell.addEventListener('mousedown', function() {
+                    cell.style.backgroundColor = selectedColor;
+                    synthesize('laser');
+                });
+                
+                gridContainer.appendChild(cell);
+            }
+        }
+
+        function clearGrid() {
+            synthesize('jump');
+            addFeedMsg("> Canvas cleared.");
+            document.querySelectorAll('.pixel-cell').forEach(c => {
+                c.style.backgroundColor = '#11091a';
+            });
+            localStorage.removeItem('conor_pixel_art');
+        }
+
+        function saveArt() {
+            synthesize('powerup');
+            addFeedMsg("> Pixel art saved locally!");
+            const cellColors = [];
+            document.querySelectorAll('.pixel-cell').forEach(c => {
+                cellColors.push(c.style.backgroundColor || '#11091a');
+            });
+            localStorage.setItem('conor_pixel_art', JSON.stringify(cellColors));
+        }
+
+        buildGrid();
+    </script>
+</body>
+</html>
